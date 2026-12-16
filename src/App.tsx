@@ -3,18 +3,23 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   CheckCircle2,
+  CreditCard,
   Download,
   FileImage,
   FileText,
   Info,
+  Layers,
   Maximize2,
   Pencil,
   RefreshCw,
   ShieldCheck,
+  Sliders,
   Sparkles,
   Upload,
   X,
 } from 'lucide-react';
+import { IdCardPanel } from './components/IdCardPanel';
+import { PdfMergePanel } from './components/PdfMergePanel';
 import {
   detectFileFormat,
   ensureFileExtension,
@@ -43,6 +48,7 @@ const ASPECT_PRESETS: Array<{ label: string; w: number; h: number }> = [
 
 export function App() {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [activeTab, setActiveTab] = useState<'optimizer' | 'merge' | 'idcard'>('optimizer');
 
   const [file, setFile] = useState<File | null>(null);
   const [format, setFormat] = useState<SupportedFormat | null>(null);
@@ -284,7 +290,7 @@ export function App() {
               <ShieldCheck className="h-3.5 w-3.5" />
               100% Private &amp; Local
             </span>
-            {file && (
+            {activeTab === 'optimizer' && file && (
               <button
                 type="button"
                 onClick={handleReset}
@@ -299,7 +305,53 @@ export function App() {
       </header>
 
       <main className="relative z-10 mx-auto max-w-5xl px-4 py-8 sm:px-6">
-        {!file ? (
+        {/* Tool Navigation Tabs */}
+        <div className="mb-8 flex flex-wrap items-center justify-center gap-2">
+          <div className="inline-flex flex-wrap rounded-2xl border border-white/10 bg-zinc-900/70 p-1.5 backdrop-blur-xl">
+            <button
+              type="button"
+              onClick={() => setActiveTab('optimizer')}
+              className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+                activeTab === 'optimizer'
+                  ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-600/20'
+                  : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              <Sliders className="h-4 w-4" />
+              Size Optimizer
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('merge')}
+              className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+                activeTab === 'merge'
+                  ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-600/20'
+                  : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              <Layers className="h-4 w-4" />
+              PDF Merge
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('idcard')}
+              className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+                activeTab === 'idcard'
+                  ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-600/20'
+                  : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              <CreditCard className="h-4 w-4" />
+              ID Card (Front &amp; Back)
+            </button>
+          </div>
+        </div>
+
+        {activeTab === 'merge' ? (
+          <PdfMergePanel />
+        ) : activeTab === 'idcard' ? (
+          <IdCardPanel />
+        ) : !file ? (
           /* Modern Upload Dropzone */
           <div className="mx-auto max-w-2xl pt-4">
             <div className="mb-8 text-center">
